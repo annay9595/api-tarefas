@@ -1,52 +1,64 @@
 import type { Request, Response } from "express"
-import { taskService } from "../services/taskService"
+import { taskService } from "../services/taskService.js"
 
-export function Post(req: Request, res: Response) {
-  const { title } = req.body
-  if (!title){
-    return res.status(404).json({message: "Title is required"})
-  }
-
-  const task = taskService.createTask(title)
-
-  return res.status(201).json(task)
+export async function Post(req: Request, res: Response) {
+    try{
+        const { title } = req.body
+        if (!title){
+            return res.status(400).json({message: "Title is required"})
+        }
+        const task = await taskService.createTask(title)
+        return res.status(201).json(task)
+    } catch (error: any){
+        return res.status(400).json({error: error.message})
+    }
 } 
 
-export function Get(req: Request, res: Response){
-    const tasks = taskService.getAllTasks();
+export async function Get(req: Request, res: Response) {
+  try {
+    const tasks = await taskService.getAllTasks()
+    return res.json(tasks)
 
-    return res.json(tasks);
+  } catch (error: any) {
+    return res.status(400).json({ error: error.message })
+  }
 }
-export function GetById(req: Request, res: Response){
-    const id = Number (req.params.id);
-    const task = taskService.getTaskById(id);
-
-    if (task === undefined){
-        return res.status(404).json({message: "Task not Found"});
+export async function GetById(req: Request, res: Response) {
+  try {
+    const id = Number(req.params.id)
+    const task = await taskService.getTaskById(id)
+    if (!task) {
+      return res.status(404).json({ message: "Task not found" })
     }
-
-    return res.json(task);
-}
-
-export function Put(req: Request, res: Response){
-    const id = Number (req.params.id);
-    const data = req.body;
-
-    
-
-    const updatedTask = taskService.updateTask(id, data);
-    if(!updatedTask){
-        return res.status(404).json({message: "Task not found"})
-    }
-    return res.json(updatedTask);
+    return res.json(task)
+  } catch (error: any) {
+    return res.status(400).json({ error: error.message })
+  }
 }
 
-export function Delete(req: Request, res: Response){
-    const id = Number(req.params.id);
-    const deletedTask = taskService.deleteTask(id);
-
-    if(!deletedTask){
-        return res.status(404).json({message: "Task not Found"});
+export async function Put(req: Request, res: Response) {
+  try {
+    const id = Number(req.params.id)
+    const data = req.body
+    const updatedTask = await taskService.updateTask(id, data)
+    if (!updatedTask) {
+      return res.status(404).json({ message: "Task not found" })
     }
-    return res.status(204).send();
+    return res.json(updatedTask)
+  } catch (error: any) {
+    return res.status(400).json({ error: error.message })
+  }
+}
+
+export async function Delete(req: Request, res: Response) {
+  try {
+    const id = Number(req.params.id)
+    const deleted = await taskService.deleteTask(id)
+    if (!deleted) {
+      return res.status(404).json({ message: "Task not found" })
+    }
+    return res.status(204).send()
+  } catch (error: any) {
+    return res.status(400).json({ error: error.message })
+  }
 }

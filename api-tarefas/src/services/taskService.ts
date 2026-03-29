@@ -1,51 +1,45 @@
 import type {Task} from "../types/Task";
+import { prisma } from "../config/prismaClient.js";
 
-
-const tasks: Task[] = [];
-
-function createTask(title: string): Task{
-    const newTask: Task = {
-        id: Math.random(),
-        title: title,
-        completed: false
-    }
-    tasks.push(newTask);
-
-    return newTask;
+async function createTask(title: string): Promise<Task>{
+    return prisma.task.create({
+        data: {
+            title
+        }
+    });
 }
 
-function getAllTasks(): Task[]{
-    return tasks;
+async function getAllTasks(): Promise<Task[]>{
+    return prisma.task.findMany();
 }
 
-function getTaskById (id: number): Task | undefined{
-    return tasks.find(t=>t.id === id);
+async function getTaskById (id: number): Promise<Task | null>{
+    return prisma.task.findUnique({where:{id}});
 }
 
-function updateTask(id: number, data: Partial<Task>){
-    const task = tasks.find(t => t.id === id)
-    if (!task){
-        return undefined;
+async function updateTask(id: number, data: Partial<Task>): Promise<Task | null>{
+    try {
+        return await prisma.task.update ({
+            where:{id},
+            data: {
+                title: data.title,
+                completed: data.completed
+            }
+        });
+    } catch {
+        return null;
     }
-    if (data.title !== undefined){
-    task.title = data.title;
-    }
-
-    if (data.completed !== undefined){
-    task.completed = data.completed;
-    }
-
-    return task;
 }
 
-function deleteTask (id: number): boolean{
-    const index = tasks.findIndex(t=>t.id === id)
-    if(index === -1){
+async function deleteTask (id: number): Promise<boolean>{
+    try {
+        await prisma.task.delete ({
+            where: {id}
+        });
+        return true;
+    } catch {
         return false;
     }
-
-    tasks.splice(index, 1);
-    return true;
 }
 
  export const taskService  =  {

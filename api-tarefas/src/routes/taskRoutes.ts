@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { Post, Get, GetById, Put, Delete } from "../controllers/taskController";
+import { Post, Get, GetById, Put, Delete } from "../controllers/taskController.js";
 
 const router = Router();
 
